@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CiraMeet — Réunion</title>
+  <link rel="stylesheet" href="meeting.css">
+</head>
+<body class="meeting-page">
+  <header class="meeting-header">
+    <a class="brand" href="/" aria-label="CiraMeet">
+      <span class="brand-icon">▣</span>
+      Cira<span>Meet</span>
+    </a>
+
+    <div class="meeting-info">
+      <span class="room-code">▤ <span id="roomName">Réunion</span></span>
+      <span class="live-status"><i></i> Réunion en cours</span>
+    </div>
+
+    <button class="leave-top" id="leaveBtn" type="button">
+      ↗ Quitter
+    </button>
+  </header>
+
+  <main class="meeting-layout">
+    <section class="meeting-main">
+      <div class="welcome-line">
+        <div>
+          <p class="eyebrow">ESPACE DE COLLABORATION</p>
+          <h1 id="welcomeTitle">Bienvenue !</h1>
+          <p class="subheading">Retrouvez votre équipe en temps réel.</p>
+        </div>
+        <span class="participant-badge">
+          <span>●</span> <strong id="participantCount">0</strong> participants
+        </span>
+      </div>
+
+      <div class="screen-share-panel" id="screenSharePanel" hidden>
+        <div class="share-heading">
+          <span>▣ Partage d'écran</span>
+          <button id="stopShareBtn" type="button" class="small-button">
+            Arrêter le partage
+          </button>
+        </div>
+        <video id="screenVideo" autoplay playsinline muted></video>
+      </div>
+
+      <div class="video-grid" id="videoGrid">
+        <article class="video-tile self-tile" id="selfTile">
+          <video id="localVideo" autoplay playsinline muted hidden></video>
+          <div class="avatar avatar-self" id="videoAvatar">C</div>
+          <div class="video-label">
+            <span class="online-dot"></span>
+            <span id="selfName">Vous</span>
+            <span class="self-tag">Vous</span>
+          </div>
+          <span class="tile-status" id="cameraIndicator">Caméra désactivée</span>
+        </article>
+
+        <div id="participantTiles" class="participant-tiles"></div>
+      </div>
+
+      <p id="message" class="toast-message" role="status">
+        Connexion au serveur...
+      </p>
+
+      <nav class="control-bar" aria-label="Commandes de la réunion">
+        <button id="micBtn" class="control-button" type="button"
+                aria-label="Activer le microphone" aria-pressed="false"
+                title="Activer le microphone">
+          <span class="control-icon" id="micIcon">🎙️</span>
+          <span class="control-label" id="micLabel">Micro</span>
+        </button>
+
+        <button id="cameraBtn" class="control-button" type="button"
+                aria-label="Activer la caméra" aria-pressed="false"
+                title="Activer la caméra">
+          <span class="control-icon" id="cameraIcon">📷</span>
+          <span class="control-label" id="cameraLabel">Caméra</span>
+        </button>
+
+
+        <button id="handBtn" class="control-button" type="button"
+                aria-label="Lever la main"
+                aria-pressed="false"
+                 title="Lever la main">
+              <span class="control-icon">✋</span>
+               <span class="control-label" id="handLabel">Lever la main</span>
+        </button>
+
+
+        <button id="shareBtn" class="control-button share-button"
+                type="button" aria-label="Partager l'écran"
+                title="Partager votre écran">
+          <span class="control-icon">⤵️</span>
+          <span class="control-label" id="shareLabel">Partager</span>
+        </button>
+
+        <button id="moreBtn" class="control-button" type="button"
+                title="Informations sur la réunion"
+                aria-label="Informations sur la réunion">
+          <span class="control-icon">•••</span>
+          <span class="control-label">Plus</span>
+        </button>
+        
+<!-- Commandes d'enregistrement -->
+<button id="recordBtn" class="control-button" type="button"
+        aria-label="Démarrer l'enregistrement"
+        title="Démarrer l'enregistrement">
+  <span class="control-icon">🔴</span>
+  <span class="control-label" id="recordLabel">Enregistrer</span>
+</button>
+
+<div id="recordingStatus" class="recording-status" hidden>
+  <span class="recording-dot"></span>
+  <span id="recordingTimer">00:00</span>
+</div>
+
+<button id="pauseRecordBtn" class="control-button" type="button" disabled
+        aria-label="Mettre en pause"
+        title="Mettre en pause">
+  <span class="control-icon">⏸️</span>
+  <span class="control-label">Pause</span>
+</button>
+
+<button id="stopRecordBtn" class="control-button" type="button" disabled
+        aria-label="Arrêter l'enregistrement"
+        title="Arrêter l'enregistrement">
+  <span class="control-icon">⏹️</span>
+  <span class="control-label">Arrêter</span>
+</button>
+
+      </nav>
+    </section>
+
+    <aside class="meeting-sidebar">
+      <section class="side-card">
+        <div class="side-heading">
+          <div>
+            <span class="side-icon">♟</span>
+            <h2>Participants</h2>
+          </div>
+          <span class="side-count" id="sideCount">0</span>
+        </div>
+        <ul id="participantList" class="participant-list"></ul>
+      </section>
+
+<section class="side-card chat-card">
+  <div class="side-heading">
+    <div>
+      <span class="side-icon">💬</span>
+      <h2>Discussion publique</h2>
+    </div>
+  </div>
+
+  <div id="chatMessages" class="chat-messages">
+    <p class="chat-empty">Les messages apparaîtront ici.</p>
+  </div>
+
+  <form id="chatForm" class="chat-form">
+    <input
+      type="text"
+      id="chatInput"
+      placeholder="Écrire un message..."
+      maxlength="500"
+      autocomplete="off"
+      required
+    >
+    <button type="submit" aria-label="Envoyer">➤</button>
+  </form>
+</section>
+
+
+<!-- Section des discussions privées -->
+<section class="side-card private-chat-card">
+  <div class="side-heading">
+    <div>
+      <span class="side-icon">🔒</span>
+      <h2>Discussion privée</h2>
+    </div>
+  </div>
+
+  <label for="privateRecipient">Choisir un participant</label>
+  <select id="privateRecipient">
+    <option value="">Sélectionner un participant...</option>
+  </select>
+
+  <div id="privateChatMessages" class="chat-messages">
+    <p class="chat-empty">
+      Sélectionnez un participant pour commencer une conversation.
+    </p>
+  </div>
+
+  <form id="privateChatForm" class="chat-form">
+    <input
+      type="text"
+      id="privateChatInput"
+      placeholder="Votre message privé..."
+      maxlength="500"
+      autocomplete="off"
+      required
+      disabled
+    >
+    <button type="submit" id="privateSendBtn"
+            aria-label="Envoyer un message privé" disabled>
+      ➤
+    </button>
+  </form>
+
+  <p id="privateChatStatus" class="notes-status">
+    Aucune conversation sélectionnée.
+  </p>
+</section>
+
+
+
+<!-- Section des sondages -->
+<section class="side-card poll-card">
+  <div class="side-heading">
+    <div>
+      <span class="side-icon">📊</span>
+      <h2>Sondages</h2>
+    </div>
+  </div>
+
+  <div id="pollCreateArea">
+    <form id="pollForm">
+      <input
+        type="text"
+        id="pollQuestion"
+        placeholder="Votre question..."
+        maxlength="200"
+        required
+      >
+
+      <div id="pollOptions">
+        <input type="text" class="poll-option"
+               placeholder="Proposition 1" maxlength="100" required>
+
+        <input type="text" class="poll-option"
+               placeholder="Proposition 2" maxlength="100" required>
+      </div>
+
+      <button type="button" id="addPollOption">
+        + Ajouter une proposition
+      </button>
+
+      <button type="submit" class="poll-create-btn">
+        Créer le sondage
+      </button>
+    </form>
+  </div>
+
+  <div id="pollDisplayArea" hidden>
+    <h3 id="displayPollQuestion"></h3>
+    <div id="pollVoteOptions"></div>
+    <p id="pollResults"></p>
+  </div>
+</section>
+
+
+<!-- Section des notes partagées -->
+<section class="side-card notes-card">
+  <div class="side-heading">
+    <div>
+      <span class="side-icon">📝</span>
+      <h2>Notes partagées</h2>
+    </div>
+  </div>
+
+  <p class="notes-description">
+    Écrivez des notes visibles par tous les participants.
+  </p>
+
+  <textarea
+    id="sharedNotes"
+    class="shared-notes"
+    placeholder="Commencez à rédiger vos notes ici..."
+    maxlength="10000"
+  ></textarea>
+
+  <p id="notesStatus" class="notes-status">
+    En attente de synchronisation...
+  </p>
+</section>
+
+
+
+      <section class="side-card meeting-tips">
+        <div class="side-heading">
+          <div>
+            <span class="side-icon">ⓘ</span>
+            <h2>Informations</h2>
+          </div>
+        </div>
+        <p>Code de réunion</p>
+        <div class="copy-room">
+          <code id="roomCodeCopy">—</code>
+          <button id="copyRoomBtn" type="button"
+                  title="Copier le code" aria-label="Copier le code">⧉</button>
+        </div>
+        <p id="sideMessage">Votre espace de réunion est prêt.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="meeting-footer">
+    CiraMeet — Projet pédagogique WebRTC
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="meeting.js"></script>
+</body>
+</html>

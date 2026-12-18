@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CiraMeet - Visioconférence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>CiraMeet</h1>
+    <span class="status">
+      <span class="dot"></span>
+      Application en développement
+    </span>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <p class="tagline">COMMUNIQUEZ AUTREMENT</p>
+      <h2>Vos réunions, en toute simplicité.</h2>
+      <p class="description">
+        Retrouvez votre équipe dans un espace de communication
+        audio et vidéo en temps réel.
+      </p>
+
+      <div class="meeting-form" id="meetingForm">
+        <label for="username">Votre nom</label>
+        <input id="username" type="text"
+               placeholder="Ex. : Riddan" maxlength="30">
+
+        <label for="room">Code de la réunion</label>
+        <input id="room" type="text"
+               placeholder="Ex. : equipe123" maxlength="40">
+
+        <button id="joinBtn" type="button">
+          Rejoindre une réunion
+        </button>
+
+        <p id="message">Connexion au serveur en cours...</p>
+      </div>
+
+      <section id="meetingPanel" hidden>
+        <h2>Salle de réunion</h2>
+        <p>Code : <strong id="roomName"></strong></p>
+        <p>Participants connectés : <strong id="participantCount">0</strong></p>
+        <ul id="participantList"></ul>
+        <button id="leaveBtn" type="button">Quitter la salle</button>
+      </section>
+    </section>
+
+    <section class="preview">
+      <div class="video-placeholder">
+        <div class="avatar">C</div>
+        <p>Votre espace de réunion</p>
+        <span>La vidéo sera disponible à la prochaine étape.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    CiraMeet — Projet pédagogique WebRTC
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
